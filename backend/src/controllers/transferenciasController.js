@@ -2,6 +2,7 @@ import { pool } from "../db.js";
 import { getDispositivo } from "../utils/dispositivo.js";
 
 export async function getMisTransferencias(req, res) {
+  const { id_usuario } = req.query;
   try {
     const result = await pool.query(
       `SELECT tr.id_transferencia, tr.monto, tr.moneda, tr.concepto, tr.fecha, tr.estado,
@@ -11,7 +12,7 @@ export async function getMisTransferencias(req, res) {
        JOIN cuentas cd ON cd.id_cuenta = tr.id_cuenta_destino
        WHERE co.id_usuario = $1 OR cd.id_usuario = $1
        ORDER BY tr.fecha DESC`,
-      [req.user.id_usuario]
+      [id_usuario]
     );
     res.json(result.rows);
   } catch (err) {
@@ -21,7 +22,7 @@ export async function getMisTransferencias(req, res) {
 }
 
 export async function crearTransferencia(req, res) {
-  const { id_cuenta_origen, numero_cuenta_destino, monto, concepto } = req.body;
+  const { id_usuario, id_cuenta_origen, numero_cuenta_destino, monto, concepto } = req.body;
 
   if (!id_cuenta_origen || !numero_cuenta_destino || !monto || monto <= 0) {
     return res.status(400).json({ error: "Datos de transferencia inválidos" });
@@ -33,7 +34,7 @@ export async function crearTransferencia(req, res) {
 
     const origenResult = await client.query(
       "SELECT * FROM cuentas WHERE id_cuenta = $1 AND id_usuario = $2 FOR UPDATE",
-      [id_cuenta_origen, req.user.id_usuario]
+      [id_cuenta_origen, id_usuario]
     );
     const origen = origenResult.rows[0];
     if (!origen) {
@@ -87,7 +88,7 @@ export async function crearTransferencia(req, res) {
 
     await client.query(
       `INSERT INTO logs_auditoria (id_usuario, accion, ip, dispositivo) VALUES ($1, 'TRANSFERENCIA', $2, $3)`,
-      [req.user.id_usuario, req.ip, getDispositivo(req)]
+      [id_usuario, req.ip, getDispositivo(req)]
     );
 
     await client.query("COMMIT");

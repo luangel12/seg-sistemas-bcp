@@ -31,8 +31,9 @@ export async function updateEstadoTransferencia(req, res) {
 
   try {
     const result = await pool.query(
-      `UPDATE transferencias SET estado = $1 WHERE id_transferencia = $2
-       RETURNING id_transferencia, estado`,
+      `UPDATE transferencias tr SET estado = $1 WHERE id_transferencia = $2
+       RETURNING id_transferencia, estado,
+         (SELECT id_usuario FROM cuentas WHERE id_cuenta = tr.id_cuenta_origen) AS id_usuario`,
       [estado, id]
     );
     if (result.rowCount === 0) {
@@ -41,7 +42,7 @@ export async function updateEstadoTransferencia(req, res) {
 
     await pool.query(
       `INSERT INTO logs_auditoria (id_usuario, accion, ip, dispositivo) VALUES ($1, $2, $3, $4)`,
-      [req.user.id_usuario, `CAMBIO_ESTADO_TRANSFERENCIA_${id}_${estado}`, req.ip, getDispositivo(req)]
+      [result.rows[0].id_usuario, `CAMBIO_ESTADO_TRANSFERENCIA_${id}_${estado}`, req.ip, getDispositivo(req)]
     );
 
     res.json(result.rows[0]);

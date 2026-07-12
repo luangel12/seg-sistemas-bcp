@@ -9,26 +9,24 @@ export function AuthProvider({ children }) {
     return raw ? JSON.parse(raw) : null;
   });
 
-  function persist(token, usuario) {
-    localStorage.setItem("token", token);
+  function persist(usuario) {
     localStorage.setItem("usuario", JSON.stringify(usuario));
     setUsuario(usuario);
   }
 
   async function login(email, password) {
     const data = await api.login(email, password);
-    persist(data.token, data.usuario);
+    persist(data.usuario);
     return data.usuario;
   }
 
   async function loginAdmin(email, password) {
     const data = await api.loginAdmin(email, password);
-    persist(data.token, data.usuario);
+    persist(data.usuario);
     return data.usuario;
   }
 
   function logout() {
-    localStorage.removeItem("token");
     localStorage.removeItem("usuario");
     setUsuario(null);
   }

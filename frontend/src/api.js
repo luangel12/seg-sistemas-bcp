@@ -1,12 +1,15 @@
 const BASE_URL = "/api";
 
+function getUsuario() {
+  const raw = localStorage.getItem("usuario");
+  return raw ? JSON.parse(raw) : null;
+}
+
 async function request(path, options = {}) {
-  const token = localStorage.getItem("token");
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   });
@@ -24,18 +27,24 @@ export const api = {
   loginAdmin: (email, password) =>
     request("/auth/login-admin", { method: "POST", body: JSON.stringify({ email, password }) }),
 
-  getPerfil: () => request("/perfil"),
-  updatePerfil: (data) => request("/perfil", { method: "PUT", body: JSON.stringify(data) }),
+  getPerfil: () => request(`/perfil?id_usuario=${getUsuario()?.id_usuario}`),
+  updatePerfil: (data) =>
+    request("/perfil", { method: "PUT", body: JSON.stringify({ ...data, id_usuario: getUsuario()?.id_usuario }) }),
 
-  getCuentas: () => request("/cuentas"),
+  getCuentas: () => request(`/cuentas?id_usuario=${getUsuario()?.id_usuario}`),
   getCuenta: (id) => request(`/cuentas/${id}`),
 
-  getTarjetas: () => request("/tarjetas"),
+  getTarjetas: () => request(`/tarjetas?id_usuario=${getUsuario()?.id_usuario}`),
 
-  getMovimientos: (idCuenta) => request(`/movimientos${idCuenta ? `?id_cuenta=${idCuenta}` : ""}`),
+  getMovimientos: (idCuenta) =>
+    request(`/movimientos?id_usuario=${getUsuario()?.id_usuario}${idCuenta ? `&id_cuenta=${idCuenta}` : ""}`),
 
-  getTransferencias: () => request("/transferencias"),
-  crearTransferencia: (data) => request("/transferencias", { method: "POST", body: JSON.stringify(data) }),
+  getTransferencias: () => request(`/transferencias?id_usuario=${getUsuario()?.id_usuario}`),
+  crearTransferencia: (data) =>
+    request("/transferencias", {
+      method: "POST",
+      body: JSON.stringify({ ...data, id_usuario: getUsuario()?.id_usuario }),
+    }),
 
   admin: {
     getUsuarios: () => request("/admin/usuarios"),

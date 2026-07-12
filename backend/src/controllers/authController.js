@@ -1,5 +1,4 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import { pool } from "../db.js";
 import { getDispositivo } from "../utils/dispositivo.js";
 
@@ -22,19 +21,12 @@ export async function login(req, res) {
       return res.status(403).json({ error: "Usuario bloqueado o inactivo" });
     }
 
-    const token = jwt.sign(
-      { id_usuario: user.id_usuario, email: user.email, tipo_usuario: user.tipo_usuario },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
-
     await pool.query(
       `INSERT INTO logs_auditoria (id_usuario, accion, ip, dispositivo) VALUES ($1, 'LOGIN', $2, $3)`,
       [user.id_usuario, req.ip, getDispositivo(req)]
     );
 
     res.json({
-      token,
       usuario: {
         id_usuario: user.id_usuario,
         nombres: user.nombres,
@@ -71,19 +63,12 @@ export async function loginAdmin(req, res) {
       return res.status(403).json({ error: "Usuario bloqueado o inactivo" });
     }
 
-    const token = jwt.sign(
-      { id_usuario: user.id_usuario, email: user.email, tipo_usuario: user.tipo_usuario },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
-
     await pool.query(
       `INSERT INTO logs_auditoria (id_usuario, accion, ip, dispositivo) VALUES ($1, 'LOGIN_ADMIN', $2, $3)`,
       [user.id_usuario, req.ip, getDispositivo(req)]
     );
 
     res.json({
-      token,
       usuario: {
         id_usuario: user.id_usuario,
         nombres: user.nombres,

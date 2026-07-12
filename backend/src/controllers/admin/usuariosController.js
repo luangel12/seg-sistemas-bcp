@@ -52,7 +52,7 @@ export async function updateEstadoUsuario(req, res) {
 
     await pool.query(
       `INSERT INTO logs_auditoria (id_usuario, accion, ip, dispositivo) VALUES ($1, $2, $3, $4)`,
-      [req.user.id_usuario, `CAMBIO_ESTADO_USUARIO_${id}_${estado}`, req.ip, getDispositivo(req)]
+      [id, `CAMBIO_ESTADO_USUARIO_${id}_${estado}`, req.ip, getDispositivo(req)]
     );
 
     res.json(result.rows[0]);

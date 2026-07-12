@@ -1,10 +1,10 @@
 import { pool } from "../db.js";
 
 export async function getMisMovimientos(req, res) {
-  const { id_cuenta } = req.query;
+  const { id_usuario, id_cuenta } = req.query;
 
   try {
-    const params = [req.user.id_usuario];
+    const params = [id_usuario];
     let filtroCuenta = "";
     if (id_cuenta) {
       params.push(id_cuenta);

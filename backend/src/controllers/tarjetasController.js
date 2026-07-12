@@ -1,6 +1,7 @@
 import { pool } from "../db.js";
 
 export async function getMisTarjetas(req, res) {
+  const { id_usuario } = req.query;
   try {
     const result = await pool.query(
       `SELECT t.id_tarjeta, t.numero_tarjeta, t.tipo, t.fecha_vencimiento, t.estado,
@@ -9,7 +10,7 @@ export async function getMisTarjetas(req, res) {
        JOIN cuentas c ON c.id_cuenta = t.id_cuenta
        WHERE c.id_usuario = $1
        ORDER BY t.id_tarjeta DESC`,
-      [req.user.id_usuario]
+      [id_usuario]
     );
     res.json(result.rows);
   } catch (err) {

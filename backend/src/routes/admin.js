@@ -1,6 +1,4 @@
 import { Router } from "express";
-import { authMiddleware } from "../middleware/auth.js";
-import { requireAdmin } from "../middleware/requireAdmin.js";
 import { getUsuarios, getUsuarioById, updateEstadoUsuario } from "../controllers/admin/usuariosController.js";
 import { getLogs } from "../controllers/admin/logsController.js";
 import { getCuentas, updateEstadoCuenta } from "../controllers/admin/cuentasAdminController.js";
@@ -10,8 +8,6 @@ import {
 } from "../controllers/admin/transferenciasAdminController.js";
 
 export const adminRouter = Router();
-
-adminRouter.use(authMiddleware, requireAdmin);
 
 // Gestión de usuarios
 adminRouter.get("/usuarios", getUsuarios);

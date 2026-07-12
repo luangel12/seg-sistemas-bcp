@@ -28,7 +28,7 @@ export async function updateEstadoCuenta(req, res) {
   try {
     const result = await pool.query(
       `UPDATE cuentas SET estado = $1 WHERE id_cuenta = $2
-       RETURNING id_cuenta, numero_cuenta, estado`,
+       RETURNING id_cuenta, numero_cuenta, estado, id_usuario`,
       [estado, id]
     );
     if (result.rowCount === 0) {
@@ -37,7 +37,7 @@ export async function updateEstadoCuenta(req, res) {
 
     await pool.query(
       `INSERT INTO logs_auditoria (id_usuario, accion, ip, dispositivo) VALUES ($1, $2, $3, $4)`,
-      [req.user.id_usuario, `CAMBIO_ESTADO_CUENTA_${id}_${estado}`, req.ip, getDispositivo(req)]
+      [result.rows[0].id_usuario, `CAMBIO_ESTADO_CUENTA_${id}_${estado}`, req.ip, getDispositivo(req)]
     );
 
     res.json(result.rows[0]);
